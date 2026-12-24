@@ -1,0 +1,38 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Variáveis de ambiente / segredos locais
+.env
+.env.*
+
+# Banco de dados local (SQLite)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Caches / ferramentas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Sistema operacional / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Memória interna de trabalho (não vai para o GitHub)
+.ia/
+
+# Material de referência local (não vai para o GitHub)
+referencia/
