@@ -13,7 +13,7 @@ const situacao = p => p.qtd === 0 ? 'zerado' : p.qtd <= p.minimo ? 'baixo' : 'ok
 const nomes = {ok:'Em dia', baixo:'Estoque baixo', zerado:'Sem estoque'};
 
 function desenhar() {
-  const termo = $('busca').value.toLowerCase(), filtro = $('filtro').value;
+  const termo = $('busca').value.trim().toLowerCase(), filtro = $('filtro').value;
   const lista = produtos.filter(p => (p.nome + ' ' + p.sku).toLowerCase().includes(termo) && (!filtro || situacao(p) === filtro));
   $('linhas').innerHTML = lista.map(p => {
     const s = situacao(p), escala = Math.max(p.qtd, p.minimo * 2, 1);
