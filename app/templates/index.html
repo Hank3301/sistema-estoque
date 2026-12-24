@@ -17,7 +17,10 @@
 <main>
   <div class="cabecalho">
     <h1>Painel do estoque</h1>
-    <button id="novo" class="btn primario">Cadastrar produto</button>
+    <div class="acoes">
+      <button id="ver-historico" class="btn" type="button">Histórico</button>
+      <button id="novo" class="btn primario">Cadastrar produto</button>
+    </div>
   </div>
   <dl class="resumo">
     <div><dt>Produtos</dt><dd id="total">0</dd></div>
@@ -39,6 +42,31 @@
       <tbody id="linhas"></tbody>
     </table>
   </div>
+
+  <section id="historico-secao" class="historico-secao" hidden>
+    <div class="cabecalho cabecalho-historico">
+      <h2 id="historico-titulo">Histórico de movimentações</h2>
+      <div class="acoes">
+        <button id="historico-geral" class="btn" type="button">Ver geral</button>
+        <button id="historico-fechar" class="btn" type="button">Fechar</button>
+      </div>
+    </div>
+    <p id="historico-status" class="suave" aria-live="polite"></p>
+    <div class="rolagem">
+      <table class="tabela-historico">
+        <thead>
+          <tr>
+            <th>Data/hora</th>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Saldo após</th>
+          </tr>
+        </thead>
+        <tbody id="linhas-historico"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 <dialog id="modal">
   <form id="form" method="dialog">
