@@ -1,0 +1,17 @@
+.git
+.gitignore
+.ia
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+instance/*.db
+.env
+.env.*
+referencia
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
