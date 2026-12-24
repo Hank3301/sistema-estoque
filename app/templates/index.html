@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token }}">
 <title>Estoque</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -41,6 +42,7 @@
 </main>
 <dialog id="modal">
   <form id="form" method="dialog">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <h2 id="titulo">Cadastrar produto</h2>
     <label>Nome<input name="nome" required maxlength="80" pattern=".*\S.*"></label>
     <label>Código (SKU)<input name="sku" required maxlength="20" pattern=".*\S.*"></label>
@@ -51,6 +53,12 @@
     <div class="acoes"><button class="btn" type="button" id="cancelar">Cancelar</button><button class="btn primario">Salvar produto</button></div>
   </form>
 </dialog>
+<script>
+  window.__ESTOQUE__ = {
+    produtos: {{ produtos|tojson }},
+    csrfToken: {{ csrf_token|tojson }}
+  };
+</script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

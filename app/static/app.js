@@ -1,11 +1,10 @@
-// Dados de exemplo em memória; no projeto real virão do Flask/SQLite.
-let produtos = [
-  {id:1,nome:'Parafuso sextavado 8 mm',sku:'PAR-008',categoria:'Fixação',qtd:240,minimo:100},
-  {id:2,nome:'Cimento CP II 50 kg',sku:'CIM-050',categoria:'Construção',qtd:12,minimo:20},
-  {id:3,nome:'Fita isolante 20 m',sku:'FIT-020',categoria:'Elétrica',qtd:0,minimo:15},
-  {id:4,nome:'Lâmpada LED 9 W',sku:'LAM-009',categoria:'Elétrica',qtd:58,minimo:30}
-];
+// Dados carregados do servidor (SQLite) via template.
+let produtos = (window.__ESTOQUE__ && Array.isArray(window.__ESTOQUE__.produtos))
+  ? window.__ESTOQUE__.produtos.slice()
+  : [];
+let csrfToken = (window.__ESTOQUE__ && window.__ESTOQUE__.csrfToken) || '';
 let editando = null;
+let salvando = false;
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // Regra: zerado = 0; baixo = quantidade <= mínimo.
@@ -21,8 +20,8 @@ function desenhar() {
       <td>${esc(p.nome)}<small>${esc(p.sku)}</small></td><td>${esc(p.categoria)}</td>
       <td><div class="nivel" aria-hidden="true"><i style="width:${p.qtd / escala * 100}%"></i><b style="left:${p.minimo / escala * 100}%"></b></div>
         <span class="situacao">${nomes[s]}</span></td>
-      <td><button class="btn" data-acao="saida" aria-label="Retirar 1" ${p.qtd ? '' : 'disabled'}>−</button>
-        ${p.qtd} <button class="btn" data-acao="entrada" aria-label="Adicionar 1">+</button><small>mínimo ${p.minimo}</small></td>
+      <td><button class="btn" data-acao="saida" aria-label="Retirar 1" disabled title="Movimentação disponível na etapa 4">−</button>
+        ${p.qtd} <button class="btn" data-acao="entrada" aria-label="Adicionar 1" disabled title="Movimentação disponível na etapa 4">+</button><small>mínimo ${p.minimo}</small></td>
       <td><button class="btn" data-acao="editar">Editar</button> <button class="btn" data-acao="excluir">Excluir</button></td></tr>`;
   }).join('') || '<tr><td colspan="5">Nenhum produto encontrado. Ajuste a busca ou cadastre um novo.</td></tr>';
   const criticos = produtos.filter(p => situacao(p) !== 'ok');
@@ -31,6 +30,29 @@ function desenhar() {
   $('baixos').textContent = criticos.filter(p => p.qtd).length;
   $('zerados').textContent = criticos.filter(p => !p.qtd).length;
   $('alertas').innerHTML = criticos.length ? '<strong>Repor:</strong> ' + criticos.map(p => `${esc(p.nome)} (${p.qtd} de ${p.minimo})`).join(', ') : '';
+}
+
+async function api(metodo, url, corpo) {
+  const opcoes = {
+    method: metodo,
+    headers: {
+      'Accept': 'application/json',
+      'X-CSRF-Token': csrfToken
+    }
+  };
+  if (corpo !== undefined) {
+    opcoes.headers['Content-Type'] = 'application/json';
+    opcoes.body = JSON.stringify(corpo);
+  }
+  const resp = await fetch(url, opcoes);
+  let dados = null;
+  try { dados = await resp.json(); } catch (e) { dados = null; }
+  if (!resp.ok || !dados || dados.ok === false) {
+    const msg = (dados && dados.erro) || 'Não foi possível concluir a operação. Tente novamente.';
+    throw new Error(msg);
+  }
+  if (Array.isArray(dados.produtos)) produtos = dados.produtos;
+  return dados;
 }
 
 function abrir(p) {
@@ -42,27 +64,51 @@ function abrir(p) {
   $('modal').showModal();
 }
 
-$('form').onsubmit = e => {
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  if (salvando) return;
   const d = Object.fromEntries(new FormData(e.target));
-  for (const c in d) d[c] = d[c].trim();
-  d.qtd = Number(d.qtd); d.minimo = Number(d.minimo);
-  if (produtos.some(p => p.id !== editando && p.sku.toLowerCase() === d.sku.toLowerCase())) {
-    e.preventDefault(); $('erro').textContent = 'Já existe um produto com esse código.'; return;
+  const payload = {
+    nome: (d.nome || '').trim(),
+    sku: (d.sku || '').trim(),
+    categoria: (d.categoria || '').trim(),
+    qtd: (d.qtd || '').trim(),
+    minimo: (d.minimo || '').trim()
+  };
+  $('erro').textContent = '';
+  salvando = true;
+  try {
+    if (editando) {
+      await api('PUT', `/api/produtos/${editando}`, payload);
+    } else {
+      await api('POST', '/api/produtos', payload);
+    }
+    $('modal').close();
+    desenhar();
+  } catch (err) {
+    $('erro').textContent = err.message || 'Não foi possível salvar o produto.';
+  } finally {
+    salvando = false;
   }
-  if (editando) Object.assign(produtos.find(p => p.id === editando), d);
-  else produtos.push({id: Date.now(), ...d});
-  desenhar();
 };
-$('linhas').onclick = e => {
+
+$('linhas').onclick = async e => {
   const acao = e.target.dataset.acao;
   if (!acao) return;
   const p = produtos.find(x => x.id === Number(e.target.closest('tr').dataset.id));
+  if (!p) return;
   if (acao === 'editar') return abrir(p);
-  if (acao === 'entrada') p.qtd++;
-  if (acao === 'saida' && p.qtd) p.qtd--;
-  if (acao === 'excluir' && confirm(`Excluir "${p.nome}"?`)) produtos = produtos.filter(x => x !== p);
-  desenhar();
+  if (acao === 'excluir') {
+    if (!confirm(`Excluir "${p.nome}"?`)) return;
+    try {
+      await api('DELETE', `/api/produtos/${p.id}`);
+      desenhar();
+    } catch (err) {
+      alert(err.message || 'Não foi possível excluir o produto.');
+    }
+  }
 };
+
 $('novo').onclick = () => abrir();
 $('cancelar').onclick = () => $('modal').close();
 $('busca').oninput = $('filtro').onchange = desenhar;
