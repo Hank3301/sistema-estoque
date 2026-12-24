@@ -1,14 +1,56 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sistema de Estoque</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estoque</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 </head>
 <body>
-  <main>
-    <h1>Sistema de Estoque</h1>
-    <p>Aplicação base em execução. A interface será integrada na próxima etapa.</p>
-  </main>
+<header class="topo">
+  <strong class="marca">Estoque</strong>
+  <button id="tema" class="btn">Alternar tema</button>
+</header>
+<main>
+  <div class="cabecalho">
+    <h1>Painel do estoque</h1>
+    <button id="novo" class="btn primario">Cadastrar produto</button>
+  </div>
+  <dl class="resumo">
+    <div><dt>Produtos</dt><dd id="total">0</dd></div>
+    <div><dt>Unidades</dt><dd id="unidades">0</dd></div>
+    <div class="baixo"><dt>Estoque baixo</dt><dd id="baixos">0</dd></div>
+    <div class="zerado"><dt>Sem estoque</dt><dd id="zerados">0</dd></div>
+  </dl>
+  <section id="alertas" class="alertas" aria-live="polite"></section>
+  <div class="filtros">
+    <input id="busca" type="search" placeholder="Buscar por nome ou código" aria-label="Buscar produto">
+    <select id="filtro" aria-label="Filtrar por situação">
+      <option value="">Todas as situações</option><option value="ok">Em dia</option>
+      <option value="baixo">Estoque baixo</option><option value="zerado">Sem estoque</option>
+    </select>
+  </div>
+  <div class="rolagem">
+    <table>
+      <thead><tr><th>Produto</th><th>Categoria</th><th>Nível (traço = mínimo)</th><th>Quantidade</th><th>Ações</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+  </div>
+</main>
+<dialog id="modal">
+  <form id="form" method="dialog">
+    <h2 id="titulo">Cadastrar produto</h2>
+    <label>Nome<input name="nome" required maxlength="80" pattern=".*\S.*"></label>
+    <label>Código (SKU)<input name="sku" required maxlength="20" pattern=".*\S.*"></label>
+    <label>Categoria<input name="categoria" required maxlength="40"></label>
+    <label>Quantidade<input name="qtd" type="number" min="0" step="1" required></label>
+    <label>Estoque mínimo<input name="minimo" type="number" min="0" step="1" required></label>
+    <p id="erro" role="alert"></p>
+    <div class="acoes"><button class="btn" type="button" id="cancelar">Cancelar</button><button class="btn primario">Salvar produto</button></div>
+  </form>
+</dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
