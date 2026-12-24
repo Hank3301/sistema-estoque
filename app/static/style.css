@@ -21,7 +21,7 @@ dt{color:var(--suave)}dd{margin:0;font-size:2.2rem;font-weight:700}
 .filtros{justify-content:flex-start;margin-bottom:.75rem}
 .filtros input{flex:1;min-width:200px}
 .rolagem{overflow-x:auto;background:var(--face);border:1px solid var(--linha)}
-table{width:100%;border-collapse:collapse;min-width:760px}
+table{width:100%;border-collapse:collapse;min-width:820px}
 th,td{text-align:left;padding:.65rem .9rem;border-bottom:1px solid var(--linha)}
 small{display:block;color:var(--suave)}
 .nivel{position:relative;width:160px;height:12px;background:var(--linha)}
@@ -32,3 +32,11 @@ dialog{background:var(--face);color:var(--texto);border:1px solid var(--linha);b
 dialog::backdrop{background:#0009}
 label{display:block;margin-bottom:.6rem}label input{display:block;width:100%}
 #erro{color:var(--perigo)}
+.historico-secao{margin-top:1.5rem}
+.historico-secao[hidden]{display:none !important}
+.cabecalho-historico{margin-bottom:.5rem}
+.cabecalho-historico h2{margin:0;font-size:1.3rem}
+.suave{color:var(--suave);margin:.25rem 0 .75rem}
+.tabela-historico{min-width:640px}
+.mov-entrada td:nth-child(3){color:var(--ok);font-weight:500}
+.mov-saida td:nth-child(3){color:var(--alerta);font-weight:500}
